@@ -57,30 +57,30 @@ class UOp:
     def _infer_shape(self, op, src):
         if op == 1 or op == 2:
             if not src:
-                raise TypeError(f"Empty src : {src}")
+                raise TypeError(f"ADD/MUL needs at least 1 source, got src={src!r}")
             if any(len(i.shape) > 0 for i in src):
-                raise TypeError("s")
+                raise TypeError(f"ADD/MUL only supports scalar sources for now, got shapes {[i.shape for i in src]}")
             if all(src[0].shape == i.shape for i in src):
                 return src[0].shape  
                 
         if op == 3:
             if not src:
-                raise TypeError(f"Empty src : {src}")
+                raise TypeError(f"STACK needs at least 1 source, got src={src!r}")
             if any(len(i.shape) > 0 for i in src):
-                raise TypeError("s")
+                raise TypeError(f"STACK only supports scalar sources for now, got shapes {[i.shape for i in src]}")
             if all(src[0].shape == i.shape for i in src):
                 return (len(src),) + src[0].shape   
         if op == 4:
             index = src[1]
             if not src:
-                raise TypeError(f"Empty src : {src}")
+                raise TypeError(f"INDEX needs a source to index into, got src={src!r}")
             if not (len(src) <= 2):
-                raise TypeError(f"Expected 2 or 3 sources, got {len(src)}: {src}")
+                raise TypeError(f"INDEX expects at most 2 sources (buffer, index), got {len(src)}")
             if not src[0].shape:
-                raise TypeError("scalar source for now")
+                raise TypeError(f"INDEX source must have a shape (can't index a scalar), got shape {src[0].shape}")
             if index.shape == ():
                 return ()
-            raise TypeError("non-scalar index not supported yet")
+            raise TypeError(f"INDEX only supports a scalar index for now, got index shape {index.shape}")
         if op == 5:
             if not src:
                 return ()
@@ -89,12 +89,12 @@ class UOp:
                 return ()
             return src[0].shape
 
-        raise TypeError(f"Unsupported type: {type(src)}")
+        raise TypeError(f"Can't infer shape for op={op!r}, src shapes {[getattr(i, 'shape', None) for i in src]} (unknown op, mismatched source shapes, or CONST given sources)")
 
     def _infer_dtype(self, op, arg, src) -> dtypes:
         if op == 6:
             if not src:
-                raise TypeError(f"Empty src : {src}")
+                raise TypeError(f"CMPLT needs at least 1 source, got src={src!r}")
             if all(src[0].dtype == i.dtype for i in src):
                 return dtypes.bool
         if op == 5:
@@ -108,21 +108,21 @@ class UOp:
                 return dtypes.f32
         if op  == 1 or op == 2:
             if not src:
-                raise TypeError(f"Empty src : {src}")
+                raise TypeError(f"ADD/MUL needs at least 1 source, got src={src!r}")
             if all(src[0].dtype == i.dtype for i in src):
                 return src[0].dtype
         if op == 4:
             if not src:
-                raise TypeError(f"Empty src : {src}")
+                raise TypeError(f"INDEX needs a source to index into, got src={src!r}")
             if all(src[0].dtype == i.dtype for i in src[:-1]):
                 return src[0].dtype
         if op == 3:
             if not src:
-                raise TypeError(f"Empty src : {src}")
+                raise TypeError(f"STACK needs at least 1 source, got src={src!r}")
             if all(src[0].dtype == i.dtype for i in src):
                 return src[0].dtype
 
-        raise TypeError(f"Unsupported type: {type(arg)}")
+        raise TypeError(f"Can't infer dtype for op={op!r}, arg={arg!r} ({type(arg).__name__}), src dtypes {[getattr(i, 'dtype', None) for i in src]} (unknown op, unsupported CONST arg type, or mismatched source dtypes)")
 
     
 

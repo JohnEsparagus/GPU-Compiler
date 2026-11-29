@@ -88,7 +88,13 @@ def test_mismatched_dtypes_rejected():
     with pytest.raises(Exception):
         UOp(Ops.ADD, (c(1), c(2.0)), None)
 
-
+'''    ADD = 1
+    MUL = 2
+    STACK = 3
+    INDEX = 4
+    CONST = 5
+    CMPLT = 6
+    '''
 # ---- recursive properties: shape -----------------------------------------
 def test_alu_on_rank_0_is_rank_0():
     assert UOp(Ops.ADD, (c(1), c(2)), None).shape == ()
